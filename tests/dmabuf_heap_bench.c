@@ -49,7 +49,7 @@ int dmabuf_heap_open(char* name) {
         return ret;
     }
 
-    fd = open(buf, O_RDWR);
+    fd = open(buf, O_RDONLY);
     if (fd < 0) printf("open %s failed!\n", buf);
     return fd;
 }

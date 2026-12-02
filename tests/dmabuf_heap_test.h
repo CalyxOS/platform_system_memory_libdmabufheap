@@ -16,6 +16,19 @@
 
 #pragma once
 
+#include <stdbool.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+bool GetDmabufName(int fd, char* name);
+
+#ifdef __cplusplus
+}
+#endif
+
+#ifdef __cplusplus
 #include "BufferAllocator/BufferAllocator.h"
 
 #include <gtest/gtest.h>
@@ -30,3 +43,4 @@ class DmaBufHeapTest : public virtual Test {
     virtual ~DmaBufHeapTest(){}
     std::unique_ptr<BufferAllocator> allocator;
 };
+#endif

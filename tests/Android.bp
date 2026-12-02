@@ -34,6 +34,7 @@ cc_defaults {
     ],
     srcs: [
         "dmabuf_heap_test.cpp",
+        "dmabuf_heap_test_utils.cpp",
     ],
 }
 
@@ -58,7 +59,10 @@ cc_test {
 
 cc_test {
     name: "dmabufheaptest",
-    srcs: ["dmabuf_heap_test.c"],
+    srcs: [
+        "dmabuf_heap_test.c",
+        "dmabuf_heap_test_utils.cpp",
+    ],
     static_libs: [
         "libdmabufheap",
         "liblog",

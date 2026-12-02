@@ -45,8 +45,12 @@ class BufferAllocator {
      *
      * @heap_name: name of the heap to allocate in.
      * @len: size of the allocation.
+     * @buf_name: name for the dmabuf. Length should not exceed DMA_BUF_NAME_LEN.
      * @heap_flags: flags passed to heap.
      */
+    int Alloc(const std::string& heap_name, size_t len, const std::string& buf_name,
+              unsigned int heap_flags = 0);
+
     int Alloc(const std::string& heap_name, size_t len, unsigned int heap_flags = 0);
 
     [[deprecated("ION is not supported. Do not provide ION alignment argument.")]]
@@ -61,7 +65,11 @@ class BufferAllocator {
      * @cpu_access: indicates if CPU access of the buffer is expected.
      * @len: size of the allocation.
      * @heap_flags: flags passed to heap.
+     * @buf_name: the name for the dmabuf. Length should not exceed DMA_BUF_NAME_LEN.
      */
+    int AllocSystem(bool cpu_access, size_t len, const std::string& buf_name,
+                    unsigned int heap_flags = 0);
+
     int AllocSystem(bool cpu_access, size_t len, unsigned int heap_flags = 0);
 
     /**

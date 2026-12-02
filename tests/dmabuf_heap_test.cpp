@@ -85,6 +85,38 @@ TEST_F(DmaBufHeapTest, Allocate) {
     }
 }
 
+TEST_F(DmaBufHeapTest, SetName) {
+    int fd = allocator->AllocSystem(true, getpagesize());
+    ASSERT_GE(fd, 0);
+
+    char name[DMA_BUF_NAME_LEN];
+    ASSERT_TRUE(GetDmabufName(fd, name));
+    ASSERT_STREQ(name, kDmabufSystemHeapName);
+
+    const std::string kDmabufTestName = "test-dmabuf";
+    ASSERT_EQ(BufferAllocator::DmabufSetName(fd, kDmabufTestName), 0);
+    ASSERT_TRUE(GetDmabufName(fd, name));
+    ASSERT_STREQ(name, kDmabufTestName.c_str());
+
+    ASSERT_EQ(close(fd), 0);
+
+    fd = allocator->Alloc(kDmabufSystemHeapName, getpagesize(), kDmabufTestName);
+    ASSERT_GE(fd, 0);
+
+    ASSERT_TRUE(GetDmabufName(fd, name));
+    ASSERT_STREQ(name, kDmabufTestName.c_str());
+
+    ASSERT_EQ(close(fd), 0);
+
+    fd = allocator->AllocSystem(true, getpagesize(), kDmabufTestName);
+    ASSERT_GE(fd, 0);
+
+    ASSERT_TRUE(GetDmabufName(fd, name));
+    ASSERT_STREQ(name, kDmabufTestName.c_str());
+
+    ASSERT_EQ(close(fd), 0);
+}
+
 TEST_F(DmaBufHeapTest, RepeatedAllocate) {
     static const size_t allocationSizes[] =
         {(size_t)getpagesize(), 64 * 1024, 1024 * 1024, 2 * 1024 * 1024};

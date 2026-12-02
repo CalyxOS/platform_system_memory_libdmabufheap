@@ -32,6 +32,9 @@ BufferAllocator* CreateDmabufHeapBufferAllocator(void);
 
 void FreeDmabufHeapBufferAllocator(BufferAllocator* buffer_allocator);
 
+int DmabufHeapAlloc3(BufferAllocator* buffer_allocator, const char* heap_name, size_t len,
+                     const char* buf_name, unsigned int heap_flags);
+
 int DmabufHeapAlloc2(BufferAllocator* buffer_allocator, const char* heap_name, size_t len,
                     unsigned int heap_flags);
 
@@ -40,6 +43,9 @@ int DmabufHeapAlloc(BufferAllocator* buffer_allocator, const char* heap_name, si
                     unsigned int heap_flags, size_t legacy_align);
 
 int DmabufSetName(BufferAllocator* buffer_allocator, unsigned int dmabuf_fd, const char* name);
+
+int DmabufHeapAllocSystem3(BufferAllocator* buffer_allocator, bool cpu_access, size_t len,
+                           const char* buf_name, unsigned int heap_flags);
 
 int DmabufHeapAllocSystem2(BufferAllocator* buffer_allocator, bool cpu_access, size_t len,
                           unsigned int heap_flags);

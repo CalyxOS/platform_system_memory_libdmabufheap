@@ -84,7 +84,8 @@ int BufferAllocator::MapNameToIonHeap(const std::string&, const std::string&, un
     return 0;
 }
 
-int BufferAllocator::DmabufAlloc(const std::string& heap_name, size_t len, int heap_fd) {
+static int DmabufAllocInternal(const std::string& heap_name, size_t len, int heap_fd,
+                               const std::string& buf_name) {
     if (heap_fd < 0) return heap_fd;
 
     struct dma_heap_allocation_data heap_data{
@@ -99,11 +100,16 @@ int BufferAllocator::DmabufAlloc(const std::string& heap_name, size_t len, int h
     }
 
     if (heap_data.fd >= 0) {
-        if (DmabufSetName(heap_data.fd, heap_name))
-            PLOG(WARNING) << "Unable to name DMA buffer for: " << heap_name;
+        const std::string& name = buf_name.empty() ? heap_name : buf_name;
+        if (BufferAllocator::DmabufSetName(heap_data.fd, name))
+            PLOG(WARNING) << "Unable to name DMA buffer: " << name;
     }
 
     return heap_data.fd;
+}
+
+int BufferAllocator::DmabufAlloc(const std::string& heap_name, size_t len, int heap_fd) {
+    return DmabufAllocInternal(heap_name, len, heap_fd, "");
 }
 
 int BufferAllocator::DmabufSetName(unsigned int dmabuf_fd, const std::string& name) {
@@ -115,6 +121,14 @@ int BufferAllocator::DmabufSetName(unsigned int dmabuf_fd, const std::string& na
      */
     const std::string truncated_name = name.substr(0, DMA_BUF_NAME_LEN - 1);
     return TEMP_FAILURE_RETRY(ioctl(dmabuf_fd, DMA_BUF_SET_NAME_B, truncated_name.c_str()));
+}
+
+int BufferAllocator::Alloc(const std::string& heap_name, size_t len, const std::string& buf_name,
+                           unsigned int) {
+    int dma_buf_heap_fd = OpenDmabufHeap(heap_name);
+    if (dma_buf_heap_fd < 0) return -1;
+
+    return DmabufAllocInternal(heap_name, len, dma_buf_heap_fd, buf_name);
 }
 
 int BufferAllocator::Alloc(const std::string& heap_name, size_t len, unsigned int) {
@@ -130,7 +144,8 @@ int BufferAllocator::Alloc(const std::string& heap_name, size_t len,
     return Alloc(heap_name, len, heap_flags);
 }
 
-int BufferAllocator::AllocSystem(bool cpu_access_needed, size_t len, unsigned int heap_flags) {
+int BufferAllocator::AllocSystem(bool cpu_access_needed, size_t len, const std::string& buf_name,
+                                 unsigned int heap_flags) {
     if (!cpu_access_needed) {
         /*
          * CPU does not need to access allocated buffer so we try to allocate in
@@ -145,7 +160,8 @@ int BufferAllocator::AllocSystem(bool cpu_access_needed, size_t len, unsigned in
             int dma_buf_heap_fd = OpenDmabufHeap(kDmabufSystemUncachedHeapName);
             return (dma_buf_heap_fd < 0)
                            ? dma_buf_heap_fd
-                           : DmabufAlloc(kDmabufSystemUncachedHeapName, len, dma_buf_heap_fd);
+                           : DmabufAllocInternal(kDmabufSystemUncachedHeapName, len,
+                                                 dma_buf_heap_fd, buf_name);
         }
     }
 
@@ -153,7 +169,11 @@ int BufferAllocator::AllocSystem(bool cpu_access_needed, size_t len, unsigned in
      * Either 1) CPU needs to access allocated buffer OR 2) CPU does not need to
      * access allocated buffer but the "system-uncached" heap is unsupported.
      */
-    return Alloc(kDmabufSystemHeapName, len, heap_flags);
+    return Alloc(kDmabufSystemHeapName, len, buf_name, heap_flags);
+}
+
+int BufferAllocator::AllocSystem(bool cpu_access_needed, size_t len, unsigned int heap_flags) {
+    return AllocSystem(cpu_access_needed, len, "", heap_flags);
 }
 
 [[deprecated("ION support is removed. Retained for binary compatibility.")]]
